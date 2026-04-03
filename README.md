@@ -28,23 +28,17 @@ A powerful desktop application for converting video files to HLS (HTTP Live Stre
 
 ### Windows
 
-- NSIS Installer (x64, ia32)
-- Portable (x64, ia32)
-- ZIP Archive (x64, ia32)
+- Setup Installer (`x64`)
+- Portable (`x64`)
 
 ### macOS
 
-- DMG Image (x64, arm64, universal)
-- PKG Installer (x64, arm64, universal)
-- ZIP Archive (x64, arm64, universal)
+- DMG Image (`universal`)
 
 ### Linux
 
-- AppImage (x64, arm64)
-- DEB Package (x64, arm64)
-- RPM Package (x64, arm64)
-- TAR.GZ Archive (x64, arm64)
-- Snap Package (x64)
+- AppImage (`x64`)
+- DEB Package (`x64`)
 
 ![rapidhls2](https://github.com/user-attachments/assets/e0f533f1-9735-4724-af14-f24c4681560d)
 
@@ -179,9 +173,9 @@ pnpm format:check
 pnpm build
 
 # Build for specific platform
-pnpm build:win    # Windows (NSIS + Portable)
-pnpm build:mac    # macOS (DMG + ZIP)
-pnpm build:linux  # Linux (AppImage + deb + rpm)
+pnpm build:win    # Windows (Setup + Portable)
+pnpm build:mac    # macOS (DMG)
+pnpm build:linux  # Linux (AppImage + deb)
 ```
 
 ## Navigation
