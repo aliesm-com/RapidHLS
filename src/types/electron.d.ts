@@ -5,6 +5,7 @@ export interface ElectronAPI {
   openFileDialog: () => Promise<string | null>
   openMultipleFilesDialog: () => Promise<string[]>
   openFolderDialog: () => Promise<string | null>
+  scanFolderForMedia: (folderPath: string) => Promise<{ success: boolean; files: string[]; error?: string }>
   openDirectory: (dirPath: string) => Promise<{ success: boolean; error?: string }>
   playHLS: (m3u8Path: string) => Promise<{ success: boolean; error?: string }>
   convertToHLS: (options: {

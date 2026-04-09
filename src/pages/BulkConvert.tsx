@@ -58,8 +58,17 @@ export function BulkConvert() {
     if (window.electronAPI) {
       const path = await window.electronAPI.openFolderDialog()
       if (path) {
-        // TODO: Scan folder for video files
-        setSelectedFiles([path])
+        // Scan folder for video files
+        const result = await window.electronAPI.scanFolderForMedia(path)
+        if (result?.success && result.files.length > 0) {
+          // Add only new files that aren't already in the list
+          const newFiles = result.files.filter((file: string) => !selectedFiles.includes(file))
+          setSelectedFiles([...selectedFiles, ...newFiles])
+        } else if (!result?.success) {
+          console.error('Error scanning folder:', result?.error)
+        } else {
+          console.warn('No media files found in the selected folder')
+        }
       }
     }
   }

@@ -155,6 +155,60 @@ function createWindow() {
     return result.canceled ? null : result.filePaths[0]
   })
 
+  // Scan folder for media files
+  ipcMain.handle('scan-folder-for-media', async (_, folderPath: string) => {
+    const mediaExtensions = new Set([
+      'mp4',
+      'mkv',
+      'avi',
+      'mov',
+      'wmv',
+      'flv',
+      'webm',
+      'm4v',
+      'mpg',
+      'mpeg',
+      '3gp',
+      'mp3',
+      'wav',
+      'flac',
+      'aac',
+      'm4a',
+      'ogg',
+      'wma',
+      'opus',
+    ])
+
+    const mediaFiles: string[] = []
+
+    const scanDirectory = (dir: string) => {
+      try {
+        const files = fs.readdirSync(dir, { withFileTypes: true })
+        for (const file of files) {
+          const fullPath = path.join(dir, file.name)
+          if (file.isDirectory()) {
+            // Recursively scan subdirectories
+            scanDirectory(fullPath)
+          } else if (file.isFile()) {
+            const ext = path.extname(file.name).toLowerCase().slice(1)
+            if (mediaExtensions.has(ext)) {
+              mediaFiles.push(fullPath)
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Error scanning directory:', dir, error)
+      }
+    }
+
+    try {
+      scanDirectory(folderPath)
+      return { success: true, files: mediaFiles }
+    } catch (error: any) {
+      return { success: false, error: error.message, files: [] }
+    }
+  })
+
   // Open directory in file explorer
   ipcMain.handle('open-directory', async (_, dirPath: string) => {
     try {

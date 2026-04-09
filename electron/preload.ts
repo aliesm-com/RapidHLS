@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   openFileDialog: () => ipcRenderer.invoke('open-file-dialog'),
   openMultipleFilesDialog: () => ipcRenderer.invoke('open-multiple-files-dialog'),
   openFolderDialog: () => ipcRenderer.invoke('open-folder-dialog'),
+  scanFolderForMedia: (folderPath: string) => ipcRenderer.invoke('scan-folder-for-media', folderPath),
   openDirectory: (dirPath: string) => ipcRenderer.invoke('open-directory', dirPath),
   playHLS: (m3u8Path: string) => ipcRenderer.invoke('play-hls', m3u8Path),
   convertToHLS: (options: {
