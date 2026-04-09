@@ -11,6 +11,8 @@ import { SingleConvert } from './pages/SingleConvert'
 import { BulkConvert } from './pages/BulkConvert'
 import { InstallGuide } from './pages/InstallGuide'
 import { ConversionInProgress } from './pages/ConversionInProgress'
+import { HLSConvert } from './pages/HLSConvert'
+import { HLSBulkConvert } from './pages/HLSBulkConvert'
 
 function App() {
   const [showSplash, setShowSplash] = useState(true)
@@ -44,6 +46,8 @@ function App() {
             <Route path="/about" element={<About />} />
             <Route path="/single-convert" element={<SingleConvert />} />
             <Route path="/bulk-convert" element={<BulkConvert />} />
+            <Route path="/hls-convert" element={<HLSConvert />} />
+            <Route path="/hls-bulk-convert" element={<HLSBulkConvert />} />
             <Route path="/conversion" element={<ConversionInProgress />} />
           </Route>
         </Routes>
