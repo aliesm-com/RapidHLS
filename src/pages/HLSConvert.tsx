@@ -11,7 +11,6 @@ import {
   Play,
   FileVideo,
   Layers,
-  Zap,
   Copy,
   RefreshCw,
 } from 'lucide-react'
