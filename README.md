@@ -1,4 +1,4 @@
-# RapidHLS - HLS Video Converter
+# RapidHLS - HLS Encoder & Decoder
 
 <div align="center">
 
@@ -6,7 +6,7 @@
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 
-A powerful desktop application for converting video files to HLS (HTTP Live Streaming) format, built with Electron, React, and Shadcn UI.
+A powerful desktop application for converting video files to HLS (HTTP Live Streaming) format and decoding HLS playlists back to common video and audio formats, built with Electron, React, and Shadcn UI.
 
 </div>
 
@@ -16,8 +16,9 @@ A powerful desktop application for converting video files to HLS (HTTP Live Stre
 
 ## ✨ Features
 
+- **HLS Encode & Decode**: Convert source videos to HLS or decode M3U8 playlists back to formats like MP4, MKV, MP3, and more
 - **Bundled FFMPEG**: FFMPEG is automatically included - no manual installation required!
-- **Single & Bulk Conversion**: Convert individual files or process multiple videos at once
+- **Single & Bulk Workflows**: Convert individual files or process multiple videos and playlists at once
 - **Custom Settings**: Optional custom FFMPEG path and default split time configuration
 - **Dark Mode**: Beautiful dark theme throughout the application
 - **Custom Title Bar**: Frameless window with minimize and close buttons
@@ -87,8 +88,11 @@ RapidHLS/
 │   │   ├── Home.tsx           # Home page with conversion options
 │   │   ├── Settings.tsx       # Settings configuration page
 │   │   ├── About.tsx          # About page with app info
-│   │   ├── SingleConvert.tsx  # Single file conversion
-│   │   └── BulkConvert.tsx    # Bulk conversion
+│   │   ├── SingleConvert.tsx  # Single file HLS encoding
+│   │   ├── BulkConvert.tsx    # Batch HLS encoding
+│   │   ├── HLSConvert.tsx     # Single HLS decoding
+│   │   ├── HLSBulkConvert.tsx # Batch HLS decoding
+│   │   └── ConversionInProgress.tsx # Shared progress screen
 │   ├── styles/
 │   │   └── index.css    # Global styles and Tailwind imports
 │   ├── lib/
@@ -105,8 +109,8 @@ RapidHLS/
 
 ### Home (`/`)
 
-- Two main conversion options: **Single Convert** and **Bulk Convert**
-- Quick access to conversion methods
+- Four main workflows: **Single Convert**, **Bulk Convert**, **HLS Decode**, and **Bulk HLS Decode**
+- Quick access to both HLS encoding and decoding methods
 - Footer with GitHub link to creator
 
 ### Settings (`/settings`)
@@ -119,17 +123,25 @@ RapidHLS/
 ### About (`/about`)
 
 - Detailed information about RapidHLS
-- Explanation of HLS technology
+- Explanation of HLS technology and decode workflows
 - Feature list and requirements
 - Information about bundled FFMPEG
 
 ### Single Convert (`/single-convert`)
 
-- Convert individual video files (Coming soon)
+- Convert an individual video file to HLS output
 
 ### Bulk Convert (`/bulk-convert`)
 
-- Process multiple videos at once (Coming soon)
+- Process multiple video files into HLS output in one run
+
+### HLS Decode (`/hls-convert`)
+
+- Decode a single M3U8 playlist and TS segments to a chosen video or audio format
+
+### Bulk HLS Decode (`/hls-bulk-convert`)
+
+- Decode multiple M3U8 playlists in one batch job
 
 ## Technology Stack
 

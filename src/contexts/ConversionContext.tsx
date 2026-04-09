@@ -30,6 +30,7 @@ interface ConversionContextType {
   logs: string[]
   error: string | null
   success: boolean
+  stopped: boolean
   outputDir?: string
   currentFile?: string
   completedFiles?: number
@@ -39,6 +40,7 @@ interface ConversionContextType {
   addLog: (log: string) => void
   setConversionError: (error: string | null) => void
   setConversionSuccess: (success: boolean, outputDir?: string) => void
+  setConversionStopped: () => void
   resetConversion: () => void
   setCurrentFile: (file: string) => void
   setCompletedFiles: (count: number) => void
@@ -81,6 +83,7 @@ export function ConversionProvider({ children }: { children: ReactNode }) {
   const [logs, setLogs] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
+  const [stopped, setStopped] = useState(false)
   const [outputDir, setOutputDir] = useState<string | undefined>(undefined)
   const [currentFile, setCurrentFileState] = useState<string | undefined>(undefined)
   const [completedFiles, setCompletedFilesState] = useState<number | undefined>(undefined)
@@ -104,6 +107,7 @@ export function ConversionProvider({ children }: { children: ReactNode }) {
     setLogs([])
     setError(null)
     setSuccess(false)
+    setStopped(false)
     setOutputDir(undefined)
     setCurrentFileState(undefined)
     setCompletedFilesState(undefined)
@@ -119,15 +123,24 @@ export function ConversionProvider({ children }: { children: ReactNode }) {
 
   const setConversionError = (newError: string | null) => {
     setError(newError)
+    setStopped(false)
     setSuccess(false)
     setIsConverting(false)
   }
 
   const setConversionSuccess = (newSuccess: boolean, newOutputDir?: string) => {
     setSuccess(newSuccess)
+    setStopped(false)
     setError(null)
     setIsConverting(false)
     setOutputDir(newOutputDir)
+  }
+
+  const setConversionStopped = () => {
+    setStopped(true)
+    setError(null)
+    setSuccess(false)
+    setIsConverting(false)
   }
 
   const resetConversion = () => {
@@ -149,6 +162,7 @@ export function ConversionProvider({ children }: { children: ReactNode }) {
     setLogs([])
     setError(null)
     setSuccess(false)
+    setStopped(false)
     setOutputDir(undefined)
     setCurrentFileState(undefined)
     setCompletedFilesState(undefined)
@@ -181,6 +195,7 @@ export function ConversionProvider({ children }: { children: ReactNode }) {
     logs,
     error,
     success,
+    stopped,
     outputDir,
     currentFile,
     completedFiles,
@@ -190,6 +205,7 @@ export function ConversionProvider({ children }: { children: ReactNode }) {
     addLog,
     setConversionError,
     setConversionSuccess,
+    setConversionStopped,
     resetConversion,
     setCurrentFile,
     setCompletedFiles,

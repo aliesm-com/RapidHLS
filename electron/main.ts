@@ -1,10 +1,14 @@
 import { app, BrowserWindow, ipcMain, shell, dialog } from 'electron'
 import path from 'path'
-import { spawn } from 'child_process'
+import { spawn, type ChildProcessWithoutNullStreams } from 'child_process'
 import fs from 'fs'
 import ffmpegStatic from 'ffmpeg-static'
 
 const isDev = process.env.NODE_ENV === 'development'
+const USER_STOPPED_MESSAGE = 'Conversion stopped by user'
+
+let activeFfmpegProcess: ChildProcessWithoutNullStreams | null = null
+let isStopRequested = false
 
 function createWindow() {
   const mainWindow = new BrowserWindow({
@@ -36,6 +40,28 @@ function createWindow() {
   ipcMain.on('close-window', () => mainWindow.close())
   ipcMain.on('open-external', (_, url: string) => {
     shell.openExternal(url)
+  })
+  ipcMain.handle('stop-conversion', async () => {
+    if (!activeFfmpegProcess || activeFfmpegProcess.killed) {
+      return { success: true, wasRunning: false }
+    }
+
+    isStopRequested = true
+    mainWindow.webContents.send('conversion-log', '\n[ffmpeg] stop requested by user\n')
+
+    const signal = process.platform === 'win32' ? 'SIGKILL' : 'SIGTERM'
+    const success = activeFfmpegProcess.kill(signal)
+
+    if (!success) {
+      isStopRequested = false
+      return {
+        success: false,
+        wasRunning: true,
+        error: 'Failed to stop active conversion process',
+      }
+    }
+
+    return { success: true, wasRunning: true }
   })
   ipcMain.handle('open-file-dialog', async () => {
     const result = await dialog.showOpenDialog(mainWindow, {
@@ -389,6 +415,8 @@ function createWindow() {
         }
 
         const ffmpeg = spawn(ffmpegCommand, ffmpegArgs)
+        activeFfmpegProcess = ffmpeg
+        isStopRequested = false
         let errorOutput = ''
 
         ffmpeg.stderr.on('data', (data) => {
@@ -406,10 +434,23 @@ function createWindow() {
         })
 
         ffmpeg.on('close', (code, signal) => {
+          const wasStopped = isStopRequested && activeFfmpegProcess === ffmpeg
+          if (activeFfmpegProcess === ffmpeg) {
+            activeFfmpegProcess = null
+          }
+
           if (code === 0) {
+            isStopRequested = false
             resolve({ success: true, outputDir, outputFile })
             return
           }
+
+          if (wasStopped) {
+            isStopRequested = false
+            reject({ success: false, error: USER_STOPPED_MESSAGE, stopped: true })
+            return
+          }
+
           const message = errorOutput || `FFMPEG exited with code ${code ?? 'unknown'}`
           console.error('[ffmpeg] process closed with error', { code, signal, message })
           mainWindow.webContents.send('conversion-log', `\n[ffmpeg] ${message}\n`)
@@ -417,6 +458,17 @@ function createWindow() {
         })
 
         ffmpeg.on('error', (err) => {
+          const wasStopped = isStopRequested && activeFfmpegProcess === ffmpeg
+          if (activeFfmpegProcess === ffmpeg) {
+            activeFfmpegProcess = null
+          }
+
+          if (wasStopped) {
+            isStopRequested = false
+            reject({ success: false, error: USER_STOPPED_MESSAGE, stopped: true })
+            return
+          }
+
           console.error('[ffmpeg] spawn error', { ffmpegCommand, message: err.message })
           mainWindow.webContents.send('conversion-log', `\n[ffmpeg] spawn error: ${err.message}\n`)
           reject({ success: false, error: err.message })
@@ -580,6 +632,8 @@ function createWindow() {
         }
 
         const ffmpeg = spawn(ffmpegCommand, ffmpegArgs)
+        activeFfmpegProcess = ffmpeg
+        isStopRequested = false
         let errorOutput = ''
 
         ffmpeg.stderr.on('data', (data) => {
@@ -598,8 +652,20 @@ function createWindow() {
         })
 
         ffmpeg.on('close', (code, signal) => {
+          const wasStopped = isStopRequested && activeFfmpegProcess === ffmpeg
+          if (activeFfmpegProcess === ffmpeg) {
+            activeFfmpegProcess = null
+          }
+
           if (code === 0) {
+            isStopRequested = false
             resolve({ success: true, outputDir })
+            return
+          }
+
+          if (wasStopped) {
+            isStopRequested = false
+            reject({ success: false, error: USER_STOPPED_MESSAGE, stopped: true })
             return
           }
 
@@ -616,6 +682,17 @@ function createWindow() {
         })
 
         ffmpeg.on('error', (err) => {
+          const wasStopped = isStopRequested && activeFfmpegProcess === ffmpeg
+          if (activeFfmpegProcess === ffmpeg) {
+            activeFfmpegProcess = null
+          }
+
+          if (wasStopped) {
+            isStopRequested = false
+            reject({ success: false, error: USER_STOPPED_MESSAGE, stopped: true })
+            return
+          }
+
           console.error('[ffmpeg] spawn error', {
             ffmpegCommand,
             ffmpegArgs,

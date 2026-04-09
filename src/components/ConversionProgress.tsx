@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Terminal, Loader2, CheckCircle2, XCircle, FolderOpen, Play } from 'lucide-react'
+import { Terminal, Loader2, CheckCircle2, XCircle, FolderOpen, Play, Square } from 'lucide-react'
 import { Button } from './ui/button'
 
 interface ConversionProgressProps {
@@ -8,8 +8,11 @@ interface ConversionProgressProps {
   logs: string[]
   error: string | null
   success: boolean
+  stopped?: boolean
   outputDir?: string
   isBulk?: boolean
+  isStopping?: boolean
+  onStop?: () => void
 }
 
 export function ConversionProgress({
@@ -18,8 +21,11 @@ export function ConversionProgress({
   logs,
   error,
   success,
+  stopped = false,
   outputDir,
   isBulk = false,
+  isStopping = false,
+  onStop,
 }: ConversionProgressProps) {
   const logsEndRef = useRef<HTMLDivElement>(null)
 
@@ -40,7 +46,7 @@ export function ConversionProgress({
     }
   }
 
-  if (!isConverting && !success && !error) {
+  if (!isConverting && !success && !error && !stopped) {
     return null
   }
 
@@ -51,7 +57,9 @@ export function ConversionProgress({
         {isConverting && (
           <>
             <Loader2 className="w-5 h-5 text-blue-400 animate-spin" />
-            <span className="text-sm font-medium text-slate-200">Converting...</span>
+            <span className="text-sm font-medium text-slate-200">
+              {isStopping ? 'Stopping conversion...' : 'Converting...'}
+            </span>
           </>
         )}
         {success && (
@@ -62,6 +70,12 @@ export function ConversionProgress({
             </span>
           </>
         )}
+        {stopped && (
+          <>
+            <Square className="w-5 h-5 text-amber-400" />
+            <span className="text-sm font-medium text-amber-300">Conversion Stopped</span>
+          </>
+        )}
         {error && (
           <>
             <XCircle className="w-5 h-5 text-red-400" />
@@ -69,6 +83,17 @@ export function ConversionProgress({
           </>
         )}
       </div>
+
+      {isConverting && onStop && (
+        <Button
+          onClick={onStop}
+          disabled={isStopping}
+          className="w-full h-11 rounded-xl bg-red-500/10 hover:bg-red-500/20 disabled:bg-red-500/10 border border-red-500/30 hover:border-red-500/50 transition-all duration-200 text-red-200"
+        >
+          {isStopping ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Square className="w-4 h-4 mr-2" />}
+          {isStopping ? 'Stopping...' : 'Stop Conversion'}
+        </Button>
+      )}
 
       {/* Action Buttons */}
       {success && outputDir && (
@@ -131,7 +156,7 @@ export function ConversionProgress({
       </div>
 
       {/* Error Message */}
-      {error && (
+      {error && !stopped && (
         <div className="p-4 bg-red-500/10 border border-red-500/30 rounded-xl">
           <p className="text-sm text-red-400 font-medium mb-2">Error Details:</p>
           <p className="text-sm text-red-300 font-mono whitespace-pre-wrap">{error}</p>

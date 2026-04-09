@@ -29,18 +29,11 @@ export interface ElectronAPI {
     quality: string
     ffmpegPath: string
   }) => Promise<{ success: boolean; outputDir?: string; outputFile?: string; error?: string }>
+  stopConversion: () => Promise<{ success: boolean; wasRunning: boolean; error?: string }>
   onConversionLog: (callback: (message: string) => void) => void
   onConversionProgress: (callback: (data: { file: string; time: string }) => void) => void
   removeConversionListeners: () => void
 }
-
-declare global {
-  interface Window {
-    electronAPI?: ElectronAPI
-  }
-}
-
-export {}
 
 declare global {
   interface Window {

@@ -31,6 +31,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     quality: string
     ffmpegPath: string
   }) => ipcRenderer.invoke('convert-from-hls', options),
+  stopConversion: () => ipcRenderer.invoke('stop-conversion'),
   onConversionLog: (callback: (message: string) => void) => {
     ipcRenderer.on('conversion-log', (_, message) => callback(message))
   },
